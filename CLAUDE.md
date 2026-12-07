@@ -58,6 +58,10 @@ regresión. Se trocea cuando hay decisiones atrapadas, no por tamaño.
   hace; el comentario está para la decisión que no se ve: por qué ese umbral,
   qué pasaba antes de ponerlo, qué caso raro se está esquivando. Lee un módulo
   cualquiera antes de escribir para coger el tono.
+- **No se renombran las claves guardadas en el navegador**: ni las de
+  `localStorage` (`lector.*`) ni la base de IndexedDB (`lector-pdf`), aunque
+  vengan del nombre antiguo de la aplicación. Cambiarlas borraría la biblioteca
+  y el progreso de quien ya la usa.
 - Los textos de la interfaz nunca van escritos en el código: se añaden a
   `js/i18n.js`, que lleva **ocho idiomas (`es`, `ca`, `gl`, `eu`, `en`, `fr`,
   `de`, `pt`)**. Una clave nueva se añade a los ocho. La ayuda larga de cada
