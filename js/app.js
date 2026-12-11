@@ -19,7 +19,7 @@ import { resumenDeMetadatos } from './resumen-libro.js';
 import * as calificacion from './calificacion.js';
 import { libroQueSeAbreAlArrancar } from './apertura-inicial.js';
 import {
-  leerEnlaceDeLibro, validarUrlLibro, libroYaDescargado, tamanoAceptable,
+  leerEnlaceDeLibro, leerNombreDeEnlace, validarUrlLibro, libroYaDescargado, tamanoAceptable,
 } from './libro-por-url.js';
 import {
   normalizarColumnas, columnasAutomaticas, valoresDisponibles, aspectoDeLaOpcion,
@@ -1117,13 +1117,14 @@ function importarConfigDeUrl() {
 async function abrirLibroDeEnlace() {
   const enlace = leerEnlaceDeLibro(location.hash);
   if (enlace === null) return;
+  const nombrePropuesto = leerNombreDeEnlace(location.hash);
   // La dirección se quita de la barra nada más leerla: recargar la página no
   // debería volver a preguntar por un libro que ya se decidió.
   history.replaceState(estadoBiblioteca(), '', location.pathname + location.search);
 
   let libro;
   try {
-    libro = validarUrlLibro(enlace);
+    libro = validarUrlLibro(enlace, nombrePropuesto);
   } catch {
     avisar(t('bookLinkInvalid'), 5000);
     return;

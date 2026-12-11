@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   leerEnlaceDeLibro,
+  leerNombreDeEnlace,
   nombreDesdeUrl,
   formatoDesdeNombre,
   validarUrlLibro,
@@ -123,4 +124,27 @@ test('el tamaño desconocido pasa, y solo se corta lo que excede el techo', () =
   // Sin cabecera `Content-Length` no se puede decidir todavía.
   assert.equal(tamanoAceptable(null), true);
   assert.equal(tamanoAceptable(0), true);
+});
+
+test('el enlace puede proponer el nombre con que se guarda el libro', () => {
+  const hash = '#libro=' + encodeURIComponent('https://ejemplo.org/almacen/53647.pdf') +
+    '&nombre=' + encodeURIComponent('Guía de IA / versión 2.0');
+  assert.equal(leerEnlaceDeLibro(hash), 'https://ejemplo.org/almacen/53647.pdf');
+  assert.equal(leerNombreDeEnlace(hash), 'Guía de IA / versión 2.0');
+  // Sin nombre, o con uno que no se puede descodificar, no hay propuesta.
+  assert.equal(leerNombreDeEnlace('#libro=https%3A%2F%2Fejemplo.org%2Fa.pdf'), '');
+  assert.equal(leerNombreDeEnlace('#libro=https%3A%2F%2Fejemplo.org%2Fa.pdf&nombre=%'), '');
+});
+
+test('el nombre propuesto manda, con la extensión de la dirección y sin barras', () => {
+  assert.equal(validarUrlLibro('https://ejemplo.org/53647.pdf', 'Guía de IA / versión 2.0').nombre, 'Guía de IA   versión 2.0.pdf');
+  assert.equal(validarUrlLibro('https://ejemplo.org/53647.pdf', 'Guía.pdf').nombre, 'Guía.pdf');
+  // Si dice otra extensión, gana la de lo que de verdad se descarga.
+  assert.equal(validarUrlLibro('https://ejemplo.org/53647.pdf', 'Guía.epub').nombre, 'Guía.pdf');
+  assert.equal(validarUrlLibro('https://ejemplo.org/53647.pdf', 'Guía.epub').formato, 'pdf');
+  // Vacío o solo espacios: se queda el del archivo.
+  assert.equal(validarUrlLibro('https://ejemplo.org/53647.pdf', '   ').nombre, '53647.pdf');
+  // Uno larguísimo se recorta sin perder la extensión.
+  const largo = validarUrlLibro('https://ejemplo.org/53647.pdf', 'b'.repeat(300)).nombre;
+  assert.ok(largo.length <= 120 && largo.endsWith('.pdf'));
 });

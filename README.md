@@ -310,6 +310,17 @@ La dirección del archivo va **codificada** en el fragmento `#libro=` (con
 enseñando de qué servidor viene—, lo guarda en la biblioteca y lo abre. Si ese
 libro ya está en la biblioteca no lo vuelve a descargar: abre el que hay.
 
+Si el archivo se llama con un número o un código, el enlace puede decir con
+qué nombre guardarlo, también codificado, detrás de `&nombre=`:
+
+```html
+<a href="https://pagekeeper.github.io/#libro=https%3A%2F%2Ftu-sitio.org%2F53647.pdf&nombre=Gu%C3%ADa%20de%20IA">
+  Leer con PageKeeper
+</a>
+```
+
+La extensión es siempre la del archivo que se descarga.
+
 Condiciones para que funcione:
 
 - La dirección debe ser `https` y terminar en `.epub` o `.pdf`.

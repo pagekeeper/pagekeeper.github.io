@@ -22,17 +22,34 @@ const LARGO_MAXIMO_NOMBRE = 120;
 
 const EXTENSION = /\.(pdf|epub)$/i;
 
-// El fragmento que trae el enlace: `#libro=<dirección>`. Se devuelve tal cual
-// llegó, sin validar; de eso se encarga `validarUrlLibro`.
-export function leerEnlaceDeLibro(hash) {
-  const coincidencia = String(hash ?? '').match(/^#libro=(.+)$/);
-  if (!coincidencia) return null;
+// El fragmento que trae el enlace: `#libro=<dirección>`, y si la página que
+// enlaza quiere que el libro se guarde con un nombre mejor que el de su
+// archivo (un almacén que guarda «53647.pdf»), `&nombre=<nombre>` detrás. Las
+// dos partes van codificadas con `encodeURIComponent`, así que un `&` sin
+// codificar solo puede ser el que las separa. Se devuelve la dirección tal
+// cual llegó, sin validar; de eso se encarga `validarUrlLibro`.
+const FRAGMENTO = /^#libro=(.+?)(?:&nombre=([^&]*))?$/;
+
+function descodificar(texto) {
   try {
-    return decodeURIComponent(coincidencia[1]);
+    return decodeURIComponent(texto);
   } catch {
     // Un `%` suelto rompe la descodificación; el enlace no sirve.
     return null;
   }
+}
+
+export function leerEnlaceDeLibro(hash) {
+  const coincidencia = String(hash ?? '').match(FRAGMENTO);
+  if (!coincidencia) return null;
+  return descodificar(coincidencia[1]);
+}
+
+// El nombre propuesto en el enlace, o '' si no trae ninguno o no se entiende.
+export function leerNombreDeEnlace(hash) {
+  const coincidencia = String(hash ?? '').match(FRAGMENTO);
+  if (!coincidencia?.[2]) return '';
+  return descodificar(coincidencia[2]) ?? '';
 }
 
 // El nombre con el que el libro entra en la biblioteca sale del último tramo
@@ -46,9 +63,14 @@ export function nombreDesdeUrl(url) {
   } catch {
     nombre = tramo;
   }
-  // Una barra o una contrabarra dentro del nombre haría que pareciera una
-  // carpeta al guardarlo; se quedan fuera.
-  nombre = nombre.replace(/[\\/]/g, ' ').trim();
+  return nombreSeguro(nombre);
+}
+
+// Lo que se pide a cualquier nombre antes de guardarlo: sin barras ni
+// contrabarras, que harían que pareciera una carpeta, con extensión de libro y
+// sin pasar del largo de la biblioteca.
+function nombreSeguro(texto) {
+  const nombre = String(texto ?? '').replace(/[\\/]/g, ' ').trim();
   if (!EXTENSION.test(nombre)) return '';
   const punto = nombre.lastIndexOf('.');
   const extension = nombre.slice(punto);
@@ -63,7 +85,12 @@ export function formatoDesdeNombre(nombre) {
 // Devuelve los datos que hacen falta para pedir la confirmación y descargar, o
 // lanza si la dirección no vale. Se prefiere lanzar a devolver null para que
 // quien llama tenga que decir algo en pantalla y no se quede en silencio.
-export function validarUrlLibro(texto) {
+//
+// `nombrePropuesto` es el que trae el enlace en `&nombre=`: si sirve, manda
+// sobre el del archivo. Se le pone la extensión de la dirección si no la
+// lleva, y si lleva otra se cambia, porque lo que se descarga es lo que dice
+// la dirección y no lo que dice el nombre.
+export function validarUrlLibro(texto, nombrePropuesto = '') {
   const crudo = String(texto ?? '').trim();
   if (!crudo || crudo.length > LARGO_MAXIMO_URL) throw new Error('INVALID_BOOK_URL');
 
@@ -85,10 +112,17 @@ export function validarUrlLibro(texto) {
     throw new Error('INVALID_BOOK_URL');
   }
 
-  const nombre = nombreDesdeUrl(url);
-  if (!nombre) throw new Error('INVALID_BOOK_URL');
+  const delArchivo = nombreDesdeUrl(url);
+  if (!delArchivo) throw new Error('INVALID_BOOK_URL');
+  const nombre = nombreConExtension(nombrePropuesto, delArchivo) || delArchivo;
 
   return { url: url.href, host: url.host, nombre, formato: formatoDesdeNombre(nombre) };
+}
+
+function nombreConExtension(propuesto, delArchivo) {
+  const base = String(propuesto ?? '').replace(/\.(pdf|epub)\s*$/i, '').trim();
+  if (!base) return '';
+  return nombreSeguro(base + delArchivo.slice(delArchivo.lastIndexOf('.')));
 }
 
 // Un libro que ya está en la biblioteca no se vuelve a traer: se abre el que

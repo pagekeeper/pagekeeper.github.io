@@ -7,6 +7,16 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.0 — 11 de diciembre de 2026
+
+### Añadido
+- **Un enlace puede decir con qué nombre se guarda el libro.** Detrás de
+  `#libro=<dirección>` puede ir `&nombre=<nombre>`, también codificado. Sirve
+  para las webs que guardan sus documentos con un número («53647.pdf»): el
+  libro entra en la biblioteca, y en la nube si se elige, con su título. La
+  extensión sigue siendo la del archivo que se descarga. La primera en usarlo
+  es la Sala de lectura de ChatGPT-IA-edu.
+
 ## 1.7.3 — 19 de noviembre de 2026
 
 ### Cambiado
