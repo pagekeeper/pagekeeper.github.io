@@ -7,6 +7,11 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.1 — 17 de diciembre de 2026
+
+### Cambiado
+- El nombre del autor en el pie lleva a IES Bilateria.
+
 ## 1.8.0 — 11 de diciembre de 2026
 
 ### Añadido
