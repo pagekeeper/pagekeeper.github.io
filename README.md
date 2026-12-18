@@ -323,7 +323,9 @@ La extensión es siempre la del archivo que se descarga.
 
 Condiciones para que funcione:
 
-- La dirección debe ser `https` y terminar en `.epub` o `.pdf`.
+- La dirección debe ser `https` y terminar en `.epub` o `.pdf`,
+  o llevar un solo tramo más detrás, como las de la API de Zenodo
+  (`…/files/libro.pdf/content`).
 - El servidor que aloja el archivo debe permitir la descarga desde otro origen
   (cabecera `Access-Control-Allow-Origin`). GitHub Pages ya lo hace.
 

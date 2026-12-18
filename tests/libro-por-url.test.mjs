@@ -29,6 +29,12 @@ test('el nombre sale del último tramo de la ruta, sin consulta ni fragmento', (
     nombreDesdeUrl(new URL('https://ejemplo.org/libros/Cap%C3%ADtulo%201.epub?v=2#p3')),
     'Capítulo 1.epub',
   );
+  // Zenodo pone un tramo más detrás del archivo.
+  assert.equal(
+    nombreDesdeUrl(new URL('https://zenodo.org/api/records/1/files/Mi%20libro.pdf/content')),
+    'Mi libro.pdf',
+  );
+  assert.equal(nombreDesdeUrl(new URL('https://ejemplo.org/libro.pdf/a/b')), '');
   // Sin extensión conocida no hay nombre válido: no sabemos qué es.
   assert.equal(nombreDesdeUrl(new URL('https://ejemplo.org/libros/')), '');
   assert.equal(nombreDesdeUrl(new URL('https://ejemplo.org/descargar?id=7')), '');

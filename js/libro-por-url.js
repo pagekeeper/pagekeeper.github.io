@@ -55,8 +55,13 @@ export function leerNombreDeEnlace(hash) {
 // El nombre con el que el libro entra en la biblioteca sale del último tramo
 // de la ruta, que es lo que el servidor considera el archivo. Se descarta la
 // consulta y el fragmento porque no forman parte del nombre.
+//
+// Algunos almacenes ponen un tramo más detrás del archivo: la dirección de
+// Zenodo que deja descargar desde otra página acaba en `libro.pdf/content`. Si
+// el último tramo no es un libro, se mira el anterior.
 export function nombreDesdeUrl(url) {
-  const tramo = url.pathname.split('/').filter(Boolean).pop() ?? '';
+  const tramos = url.pathname.split('/').filter(Boolean).slice(-2).reverse();
+  const tramo = tramos.find((uno) => EXTENSION.test(uno)) ?? tramos[0] ?? '';
   let nombre;
   try {
     nombre = decodeURIComponent(tramo);

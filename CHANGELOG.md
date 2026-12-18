@@ -7,6 +7,13 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.3 — 18 de diciembre de 2026
+
+### Arreglado
+- El enlace `#libro=` ya abre los libros alojados en Zenodo. La dirección que
+  Zenodo deja descargar desde otra página acaba en `libro.pdf/content`, y se
+  rechazaba por no terminar en `.pdf`.
+
 ## 1.8.2 — 18 de diciembre de 2026
 
 ### Arreglado
