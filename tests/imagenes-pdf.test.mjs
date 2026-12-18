@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { componerMatriz, soloIlustraciones } from '../js/imagenes-pdf.js';
+import {
+  componerMatriz, cubreLaPagina, esIlustracionAPlana, proporcionPapel, soloIlustraciones,
+} from '../js/imagenes-pdf.js';
 
 // Página A4 a escala 1, como la que devuelve PDF.js.
 const ANCHO = 595;
@@ -55,4 +57,43 @@ test('tolera entradas vacías o sin página medible', () => {
   assert.deepEqual(soloIlustraciones([], ANCHO, ALTO), []);
   assert.deepEqual(soloIlustraciones([region(10, 10)], 0, 0), []);
   assert.deepEqual(soloIlustraciones(null, ANCHO, ALTO), []);
+});
+
+test('una ilustración a toda plana, si se ha visto que lo es, conserva su color', () => {
+  // Una portada: un solo bitmap que cubre la hoja.
+  const portada = [region(ANCHO, ALTO)];
+  assert.equal(cubreLaPagina(portada, ANCHO, ALTO), true);
+  assert.deepEqual(soloIlustraciones(portada, ANCHO, ALTO, true), portada);
+  // Con logos encima, también se quedan.
+  const conLogos = [...portada, region(100, 40)];
+  assert.equal(soloIlustraciones(conLogos, ANCHO, ALTO, true).length, 2);
+});
+
+test('cubreLaPagina distingue las páginas que hay que mirar', () => {
+  assert.equal(cubreLaPagina([porArea(0.69)], ANCHO, ALTO), false);
+  assert.equal(cubreLaPagina([porArea(0.71)], ANCHO, ALTO), true);
+  assert.equal(cubreLaPagina(Array.from({ length: 5 }, () => region(ANCHO, ALTO / 5)), ANCHO, ALTO), true);
+  assert.equal(cubreLaPagina([], ANCHO, ALTO), false);
+  assert.equal(cubreLaPagina(null, ANCHO, ALTO), false);
+});
+
+test('proporcionPapel cuenta los píxeles claros y sin color', () => {
+  const pixel = (r, g, b) => [r, g, b, 255];
+  const datos = new Uint8ClampedArray([
+    ...pixel(255, 255, 255), // papel
+    ...pixel(235, 230, 215), // papel amarillento: sigue siendo papel
+    ...pixel(20, 20, 20),    // tinta
+    ...pixel(120, 190, 240), // cielo de una ilustración: claro pero con color
+  ]);
+  assert.equal(proporcionPapel(datos), 0.5);
+  assert.equal(proporcionPapel(new Uint8ClampedArray()), 0);
+});
+
+test('esIlustracionAPlana: poco papel, o algo más sin apenas texto', () => {
+  assert.equal(esIlustracionAPlana(0.40, 0), true);     // portada ilustrada
+  assert.equal(esIlustracionAPlana(0.05, 1900), true);  // página oscura con letra clara
+  assert.equal(esIlustracionAPlana(0.74, 250), true);   // portada clara con su título
+  assert.equal(esIlustracionAPlana(0.72, 2200), false); // texto sobre un fondo de imagen
+  assert.equal(esIlustracionAPlana(0.92, 0), false);    // escaneo sin capa de texto
+  assert.equal(esIlustracionAPlana(0.90, 3000), false); // escaneo con OCR
 });

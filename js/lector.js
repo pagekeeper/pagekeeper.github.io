@@ -8,7 +8,10 @@
 
 import * as pdfjs from '../vendor/pdf.min.js';
 import { posicionVerticalLibre } from './posicion-notas.js';
-import { componerMatriz, soloIlustraciones } from './imagenes-pdf.js';
+import {
+  componerMatriz, cubreLaPagina, esIlustracionAPlana, PAPEL_ESCANEO, PAPEL_ILUSTRACION, proporcionPapel,
+  soloIlustraciones,
+} from './imagenes-pdf.js';
 import {
   cajaDeContenido, cajaRepresentativa, unir, conAire, ajustarRecorte, paginasAMuestrear,
 } from './recorte.js';
@@ -814,6 +817,22 @@ export class Lector {
     }
   }
 
+  // Mira si la imagen que tapa la página es una ilustración o el papel: cuánto
+  // papel claro deja ver y, si hace falta, cuánto texto lleva la página.
+  async esIlustracionAPlana(pagina, lienzo) {
+    const muestra = document.createElement('canvas');
+    muestra.width = 48;
+    muestra.height = Math.max(1, Math.round(48 * lienzo.height / lienzo.width));
+    const contexto = muestra.getContext('2d', { willReadFrequently: true });
+    contexto.drawImage(lienzo, 0, 0, muestra.width, muestra.height);
+    const papel = proporcionPapel(contexto.getImageData(0, 0, muestra.width, muestra.height).data);
+    // Solo en la franja intermedia decide el texto: fuera de ella no hace falta leerlo
+    if (papel < PAPEL_ILUSTRACION || papel >= PAPEL_ESCANEO) return esIlustracionAPlana(papel, 0);
+    const { items } = await pagina.getTextContent();
+    const letras = items.reduce((suma, it) => suma + (it.str || '').replace(/\s/g, '').length, 0);
+    return esIlustracionAPlana(papel, letras);
+  }
+
   // Copia esas regiones sin filtro encima de la página ya dibujada.
   async montarImagenesNaturales(envoltorio, pagina, vista, desplazamiento,
     dpr = window.devicePixelRatio || 1) {
@@ -827,7 +846,17 @@ export class Lector {
     } catch {
       return; // sin lista de operaciones se deja la página tal cual
     }
-    regiones = soloIlustraciones(regiones, lienzo.width, lienzo.height);
+    let aPlanaEsIlustracion = false;
+    if (cubreLaPagina(regiones, lienzo.width, lienzo.height)) {
+      try {
+        aPlanaEsIlustracion = await this.esIlustracionAPlana(pagina, lienzo);
+      } catch {
+        // si no se puede medir, se queda como antes: invertida con la página
+      }
+      // La opción pudo cambiar mientras se medía
+      if (!this.imagenesNaturales) return;
+    }
+    regiones = soloIlustraciones(regiones, lienzo.width, lienzo.height, aPlanaEsIlustracion);
     if (!regiones.length) return;
     const capa = document.createElement('canvas');
     capa.className = 'capa-imagenes';

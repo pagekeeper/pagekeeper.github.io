@@ -7,6 +7,14 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.2 — 18 de diciembre de 2026
+
+### Arreglado
+- En el tema oscuro, con «Imágenes en su color», una ilustración que ocupa la
+  página entera, como muchas portadas, ya conserva su color. Antes se tomaba
+  por una página escaneada y salía en negativo. Las páginas escaneadas y las de
+  texto sobre un fondo de imagen se siguen invirtiendo con la página.
+
 ## 1.8.1 — 17 de diciembre de 2026
 
 ### Cambiado
