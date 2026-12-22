@@ -3126,7 +3126,10 @@ prepararTipResumen();
 async function cargarMetadatosEnFila(fila, id, tituloArchivo = '') {
   const metadatos = await almacen.obtenerMetadatos(id).catch(() => null);
   if (!metadatos) return;
-  const valores = Object.values(metadatos).filter(Boolean);
+  // La firma de los bytes no es texto del libro: no entra en la búsqueda.
+  const valores = Object.entries(metadatos)
+    .filter(([clave, valor]) => clave !== 'firma' && valor)
+    .map(([, valor]) => valor);
   fila.dataset.busqueda = normalizarBusqueda(`${tituloArchivo} ${fila.dataset.busqueda} ${valores.join(' ')}`);
   // El nombre que puso el usuario manda: los metadatos solo rellenan el título
   // cuando no hay uno personalizado (aunque su autor y su texto sí se indexan).

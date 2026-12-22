@@ -4,11 +4,13 @@
 // declarada en el libro y, si no la declara, se dibuja una con su título.
 // Las miniaturas se guardan en IndexedDB (almacén 'portadas'), también para
 // los libros de la nube: se generan la primera vez que se abre o se sube el
-// libro, que es cuando sus bytes están disponibles.
+// libro, que es cuando sus bytes están disponibles, y se rehacen si al abrirlo
+// los bytes ya no son los mismos (el archivo cambió en la nube).
 
 import * as pdfjs from '../vendor/pdf.min.js';
 import { cargarLibrerias } from './lector-epub.js';
 import { guardarPortada, obtenerPortada, guardarMetadatos, obtenerMetadatos } from './almacen.js';
+import { firmaDeDatos, miniaturaVigente } from './firma-libro.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.js', import.meta.url).href;
 
@@ -26,11 +28,13 @@ export function asegurarMiniatura(id, formato, datos) {
     return Promise.resolve(false);
   }
   return (async () => {
+    // Antes de pasar la copia al lector de PDF, que se queda con su buffer.
+    const firma = firmaDeDatos(copia);
     const [portada, metadatos] = await Promise.all([obtenerPortada(id), obtenerMetadatos(id)]);
-    if (portada && metadatos) return true;
+    if (miniaturaVigente({ portada, metadatos, firma })) return true;
     const resultado = formato === 'epub' ? await deEpub(copia) : await dePdf(copia);
-    if (resultado.metadatos && !metadatos) await guardarMetadatos(id, resultado.metadatos);
-    if (resultado.blob && !portada) await guardarPortada(id, resultado.blob);
+    if (resultado.metadatos) await guardarMetadatos(id, { ...resultado.metadatos, firma });
+    if (resultado.blob) await guardarPortada(id, resultado.blob);
     return !!(resultado.blob || resultado.metadatos);
   })().catch(() => false);
 }

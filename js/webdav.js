@@ -106,7 +106,10 @@ export class ClienteWebDav {
   }
 
   async descargar(nombre, alProgresar) {
-    const respuesta = await fetch(this.urlDe(nombre), { headers: this.cabeceras });
+    // Sin `no-cache`, el navegador podía servir la copia que guardó la vez
+    // anterior aunque el archivo hubiera cambiado en la nube. Así pregunta
+    // siempre al servidor, que responde sin reenviarlo si no ha cambiado.
+    const respuesta = await fetch(this.urlDe(nombre), { headers: this.cabeceras, cache: 'no-cache' });
     if (!respuesta.ok) throw await this.errorDe(respuesta, `descargar «${nombre}»`);
 
     const total = Number(respuesta.headers.get('Content-Length') ?? 0);

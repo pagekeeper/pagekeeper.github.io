@@ -13,7 +13,8 @@ AQUI = pathlib.Path(__file__).resolve().parent
 # En orden de lo más básico a lo más costoso, para que un destrozo salte pronto.
 PRUEBAS = ['seguridad', 'duplicados', 'comparacion', 'estadisticas', 'ficha_libro', 'barra_pie',
            'pasar_pagina', 'palabras_largas', 'imagen_ampliada', 'imprimir', 'tiempo_lectura', 'apertura_directa',
-           'ayuda', 'libros_recibidos', 'traslados', 'dos_dispositivos']
+           'ayuda', 'libros_recibidos', 'traslados', 'dos_dispositivos',
+           'libro_actualizado']
 
 
 def main():

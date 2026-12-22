@@ -7,6 +7,17 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.4 — 22 de diciembre de 2026
+
+### Arreglado
+- Cuando un libro de la nube se sustituye por otra versión con el mismo
+  nombre, PageKeeper ya lo nota. Al abrirlo, renueva la portada, el título y
+  el autor que enseña la biblioteca, que antes se quedaban para siempre con
+  los de la primera versión. Los libros que ya estaban en la biblioteca
+  rehacen su portada una vez, la próxima vez que se abren.
+- Al abrir un libro de la nube se descarga siempre la versión actual. El
+  navegador podía abrir la copia que había guardado la vez anterior.
+
 ## 1.8.3 — 18 de diciembre de 2026
 
 ### Arreglado
