@@ -1,7 +1,7 @@
 // Service worker: guarda en caché la aplicación para que funcione sin
 // conexión. Las peticiones al servidor WebDAV nunca se cachean.
 
-const CACHE = 'pagekeeper-v281';
+const CACHE = 'pagekeeper-v282';
 
 const RECURSOS = [
   '.',
@@ -59,6 +59,7 @@ const RECURSOS = [
   'js/archivos-recibidos.js',
   'js/titulos-anchos.js',
   'js/firma-libro.js',
+  'js/cfi-tolerante.js',
   'js/privacidad.js',
   'vendor/pdf.min.js',
   'vendor/pdf.worker.min.js',

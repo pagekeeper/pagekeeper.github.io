@@ -197,3 +197,22 @@ test('el cálculo de localizaciones de un libro cerrado no se aplica al nuevo', 
   assert.equal(lector.cfi, 'nuevo');
   assert.equal(cachesAntiguas, 0);
 });
+
+test('si el capítulo guardado ya no existe el libro se abre por el principio', async () => {
+  const destinos = [];
+  const vista = vistaFalsa({ reubicacion: 'principio' });
+  const mostrar = vista.display;
+  vista.display = async (destino) => {
+    destinos.push(destino);
+    if (destino) throw new Error('No Section Found');
+    return mostrar(destino);
+  };
+  for (const modo of ['pagina', 'continuo']) {
+    destinos.length = 0;
+    prepararEntorno([libroFalso({ vista })]);
+    const lector = new LectorEpub({ contenedor: contenedorFalso(), alCambiarPosicion() {} });
+    await lector.abrir(new Uint8Array(), 'perdido', modo, { localizaciones: 'cache' });
+    assert.deepEqual(destinos, ['perdido', undefined]);
+    assert.equal(lector.cfi, 'principio');
+  }
+});

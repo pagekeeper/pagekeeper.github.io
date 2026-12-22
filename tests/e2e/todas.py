@@ -14,7 +14,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 PRUEBAS = ['seguridad', 'duplicados', 'comparacion', 'estadisticas', 'ficha_libro', 'barra_pie',
            'pasar_pagina', 'palabras_largas', 'imagen_ampliada', 'imprimir', 'tiempo_lectura', 'apertura_directa',
            'ayuda', 'libros_recibidos', 'traslados', 'dos_dispositivos',
-           'libro_actualizado']
+           'libro_actualizado', 'posicion_perdida']
 
 
 def main():

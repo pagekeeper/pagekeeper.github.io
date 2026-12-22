@@ -7,6 +7,15 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.5 — 22 de diciembre de 2026
+
+### Arreglado
+- Un EPUB sustituido por una versión corregida se quedaba en «Descargando…
+  100 %» y no llegaba a abrirse, si el cambio tocaba el párrafo por el que se
+  iba leyendo. Ahora se abre por el punto más cercano que siga existiendo, o
+  por el principio si ese capítulo ya no está. Lo mismo al saltar a un
+  marcador y al pintar los subrayados.
+
 ## 1.8.4 — 22 de diciembre de 2026
 
 ### Arreglado

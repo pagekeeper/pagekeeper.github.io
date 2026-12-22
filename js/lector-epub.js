@@ -19,6 +19,7 @@ import { posicionVerticalLibre } from './posicion-notas.js';
 import { abrePorRaton } from './menu-contextual.js';
 import { rangoDeFrase, textoDesdeLaVista } from './seguimiento-voz.js';
 import { posicionTrasReflujo } from './reflujo-epub.js';
+import { hacerTolerante } from './cfi-tolerante.js';
 import { detectarIdioma, idiomaUtil } from './idioma-texto.js';
 import { esEnlaceExterno } from './enlaces-externos.js';
 import { SELECTOR_TITULOS, escalaParaQueQuepa, tramosDePalabras } from './titulos-anchos.js';
@@ -90,7 +91,8 @@ export function cargarZip() {
 
 export function cargarLibrerias() {
   promesaLibrerias ??= cargarZip()
-    .then(() => cargarScript('vendor/epub.min.js'));
+    .then(() => cargarScript('vendor/epub.min.js'))
+    .then(() => hacerTolerante(window.ePub?.CFI));
   return promesaLibrerias;
 }
 
@@ -485,7 +487,18 @@ export class LectorEpub {
     });
     const primeraUbicacion = posicion ? esperarUbicacion() : null;
     this.protegerDestino(posicion);
-    await vista.display(posicion ?? undefined);
+    try {
+      await vista.display(posicion ?? undefined);
+    } catch (error) {
+      // El libro se ha sustituido por otro con menos capítulos y el guardado
+      // ya no está. Se abre por el principio: sin esto no se abría nunca,
+      // porque cada intento volvía a pedir la misma posición.
+      if (!posicion || this.vista !== vista || this.libro !== libro) throw error;
+      posicion = null;
+      this.cfi = null;
+      this.protegerDestino(null);
+      await vista.display();
+    }
     if (this.vista !== vista || this.libro !== libro) return;
     // epub.js resuelve display(CFI) antes de emitir `relocated`. La aplicación
     // mantiene protegida la restauración mientras `abrir()` no haya terminado:

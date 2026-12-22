@@ -36,6 +36,7 @@ Las capturas quedan en `/tmp/pagekeeper-e2e` (lo dice cada prueba al acabar).
 | `traslados.py` | Que llevar un libro de la nube al dispositivo y al revés sea un traslado: aparece en el destino y desaparece del origen, en la lista y en el servidor. |
 | `dos_dispositivos.py` | Dos navegadores sobre la misma nube: que el tiempo sume, que los días sean comunes y que borrar en uno borre en el otro sin tocar la posición. |
 | `libro_actualizado.py` | Un libro de la nube sustituido por otra versión con el mismo nombre: al abrirlo otra vez, el lector enseña el texto nuevo y la biblioteca el título y el autor nuevos. |
+| `posicion_perdida.py` | Un EPUB corregido en el que la posición guardada (o un subrayado) ya no existe: que se abra igual, en el capítulo que toca, pasando página y en continuo. |
 
 ## Hace falta
 
