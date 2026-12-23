@@ -158,6 +158,9 @@ sin que nada avisara. Si el sitio no se actualiza, mira primero si el flujo ha
 corrido y qué dice; comprobar la versión publicada es un `curl` a
 `https://pagekeeper.github.io/js/version.js`.
 
+`google0f64171555c8a8ac.html` verifica la web en Google Search Console: si se
+borra, se pierde el acceso a sus datos.
+
 ## Git
 
 El usuario prefiere que los cambios terminados se confirmen y se suban a
