@@ -7,6 +7,14 @@ su etiqueta en git (`v1.0.0`).
 Antes de la 1.0.0 no había versiones numeradas: el detalle de aquel periodo
 está en el historial de commits.
 
+## 1.8.6 — 23 de diciembre de 2026
+
+### Cambiado
+- El título de la página dice qué es PageKeeper («Lector de PDF y EPUB en el
+  navegador»), y no solo su nombre. Se ve en la pestaña del navegador.
+- Al compartir la dirección en redes o en un chat sale una imagen con una
+  descripción, y los buscadores encuentran también esa descripción.
+
 ## 1.8.5 — 22 de diciembre de 2026
 
 ### Arreglado
